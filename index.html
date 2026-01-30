@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Load Éliminattor</title>
+  <style>
+    :root{
+      --bg:#0b0b0b;
+      --panel:#0f0f0f;
+      --card:#101010;
+      --ink:#f0f0f0;
+      --muted:#b8b8b8;
+      --line:#222;
+      --line2:#343434;
+      --btn:#1a1a1a;
+      --btnHover:#242424;
+      --accent:#d9d9d9;
+      --fill:#5a5a5a;
+      --shadow: 0 18px 45px rgba(0,0,0,0.55);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      overflow:hidden;
+    }
+
+    .app{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      height:100vh;
+    }
+
+    .panel{
+      background:var(--panel);
+      border-right:1px solid var(--line);
+      padding:16px;
+      overflow:auto;
+    }
+
+    .main{
+      padding:20px 22px;
+      display:grid;
+      grid-template-rows: auto auto auto auto 1fr;
+      gap:14px;
+      overflow:hidden;
+    }
+
+    h1,h2,h3{ margin:0 0 8px 0; font-weight:800; }
+    h1{ letter-spacing:0.2px; }
+    p{ margin:8px 0 12px; color:var(--muted); }
+    .subtle{ font-size:12px; color:var(--muted); line-height:1.35; }
+
+    textarea, input, select{
+      width:100%;
+      background:#0f0f0f;
+      color:#ddd;
+      border:1px solid var(--line2);
+      padding:9px 10px;
+      outline:none;
+      border-radius:10px;
+    }
+    textarea{ min-height:150px; resize:vertical; }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .grid3{ display:grid; grid-template-columns: 1fr 90px 90px; gap:10px; }
+    .divider{ height:1px; background:var(--line); margin:14px 0; }
+
+    button{
+      background:var(--btn);
+      color:var(--ink);
+      border:1px solid var(--line2);
+      padding:10px 12px;
+      cursor:pointer;
+      user-select:none;
+      border-radius:14px;
+      font-weight:750;
+      letter-spacing:0.12px;
+    }
+    button:hover{ background:var(--btnHover); }
+    button:disabled{ opacity:0.45; cursor:not-allowed; }
+
+    /* BIG ACTION BUTTONS */
+    .bigActions{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:12px;
+    }
+    .bigBtn{
+      padding:16px 14px;
+      font-size:14px;
+      border-radius:18px;
+      border:1px solid #3a3a3a;
+      background: linear-gradient(180deg, #1a1a1a, #121212);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+    }
+    .bigBtn:hover{
+      background: linear-gradient(180deg, #232323, #141414);
+    }
+    .bigBtn span{
+      display:block;
+      font-size:11px;
+      color:var(--muted);
+      font-weight:650;
+      margin-top:6px;
+      letter-spacing:0.14px;
+    }
+
+    .toggle{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      border:1px solid var(--line2);
+      background:#0f0f0f;
+      padding:10px 10px;
+      border-radius:14px;
+      font-size:12px;
+      color:var(--muted);
+      user-select:none;
+    }
+    .toggle input{ width:16px; height:16px; }
+
+    /* Stats */
+    .stats{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .stat{
+      flex: 0 0 auto;
+      min-width: 210px;
+      border:1px solid var(--line);
+      background:var(--card);
+      padding:12px;
+      border-radius:18px;
+      box-shadow: var(--shadow);
+    }
+    .label{ font-size:12px; color:var(--muted); margin-bottom:7px; text-transform:uppercase; letter-spacing:0.18px; }
+    .big{ font-size:30px; font-weight:900; letter-spacing:0.2px; line-height:1.05; }
+
+    /* SUPER GAUGE */
+    .gauge{
+      border:1px solid #3a3a3a;
+      background:#0f0f0f;
+      border-radius:22px;
+      overflow:hidden;
+      height:54px;
+      position:relative;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.65);
+    }
+    .gaugeFill{
+      position:absolute;
+      inset:0;
+      width:0%;
+      background:
+        linear-gradient(90deg, rgba(245,245,245,0.16), rgba(245,245,245,0.38));
+      transition: width 0.6s ease;
+      will-change: width;
+    }
+    .gaugeTop{
+      position:relative;
+      z-index:1;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 16px;
+    }
+    .gaugeTitle{
+      font-size:12px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:0.18px;
+      font-weight:800;
+    }
+    .gaugePercent{
+      font-size:18px;
+      font-weight:950;
+      letter-spacing:0.2px;
+    }
+    .gaugeSub{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:8px;
+    }
+
+    /* TARGET CARD */
+    .targetCard{
+      border:1px solid #3a3a3a;
+      background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.07), rgba(0,0,0,0.0)),
+                  linear-gradient(180deg, #121212, #0e0e0e);
+      border-radius:22px;
+      padding:16px;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.65);
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      align-items:center;
+      min-height:90px;
+    }
+    .targetLeft{ min-width:0; }
+    .targetLabel{
+      font-size:12px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:0.18px;
+      font-weight:900;
+      margin-bottom:8px;
+    }
+    .targetName{
+      font-size:20px;
+      font-weight:950;
+      letter-spacing:0.15px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 880px;
+    }
+    .targetMeta{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .chip{
+      display:inline-block;
+      border:1px solid #3a3a3a;
+      background:#0f0f0f;
+      padding:3px 8px;
+      border-radius:999px;
+      font-size:11px;
+      margin-left:8px;
+      color:var(--muted);
+    }
+
+    /* List */
+    .listHeader{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .listHeader h3{ margin:0; }
+    .listControls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .taskList{
+      border-top:1px solid var(--line);
+      overflow:auto;
+      background:#0e0e0e;
+      border-radius:18px;
+      box-shadow: var(--shadow);
+    }
+    .task{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      align-items:center;
+    }
+    .task.inactive{
+      opacity:0.42;
+      text-decoration:line-through;
+    }
+    .task.isTarget{
+      outline:2px solid rgba(245,245,245,0.25);
+      background: rgba(255,255,255,0.04);
+    }
+    .taskName{
+      font-weight:850;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 620px;
+    }
+    .taskMeta{
+      margin-top:6px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .taskLeft{ min-width:0; }
+    .taskBtns{
+      display:flex;
+      gap:8px;
+      flex-shrink:0;
+      flex-wrap:wrap;
+    }
+
+    /* Overlay */
+    .flash{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.22), rgba(0,0,0,0));
+      opacity:0;
+      transition: opacity 0.22s ease;
+      z-index:10;
+    }
+    .flash.show{ opacity:1; }
+
+    #confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:11;
+    }
+
+    .banner{
+      position:fixed;
+      top:16px;
+      left:50%;
+      transform: translateX(-50%);
+      border:1px solid #3a3a3a;
+      background: rgba(16,16,16,0.94);
+      padding:10px 12px;
+      border-radius:14px;
+      z-index:12;
+      opacity:0;
+      transition: opacity 0.22s ease;
+      max-width: calc(100vw - 40px);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      font-size:13px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.6);
+    }
+    .banner.show{ opacity:1; }
+    .tag{
+      font-size:11px;
+      color:var(--muted);
+      border:1px solid #3a3a3a;
+      padding:2px 7px;
+      border-radius:999px;
+      margin-right:10px;
+      text-transform:uppercase;
+      letter-spacing:0.16px;
+      background:#0f0f0f;
+      font-weight:850;
+    }
+
+    /* Modal */
+    .modalMask{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.72);
+      z-index:20;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .modalMask.show{ display:flex; }
+    .modal{
+      width:min(920px, 100%);
+      border:1px solid #3a3a3a;
+      background:#0f0f0f;
+      padding:14px;
+      border-radius:18px;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.8);
+    }
+    .modalHead{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .modal textarea{ min-height:220px; }
+  </style>
+</head>
+
+<body>
+  <div class="app" id="app">
+
+    <!-- LEFT -->
+    <div class="panel">
+      <h2>The Load Éliminattor</h2>
+      <p>Épuré. Méchant. Efficace. Les tâches = <b>Éliminations</b>. Les points = <b>Torions</b>. Objectif : <b>zéro</b>.</p>
+
+      <div class="row">
+        <label class="toggle" title="Désactive flash + confettis.">
+          <input type="checkbox" id="silentToggle"/>
+          Mode Silence (pas d'effets)
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>Importer</h3>
+      <p class="subtle">Format : <code>- Nom – 5 points – 30 min</code> • <code>~~</code> = déjà exterminé</p>
+      <textarea id="input" placeholder="- Écrire le rapport – 5 points – 30 min
+~~- Déjà fait – 2 points – 10 min~~"></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button onclick="importEliminations()">Importer</button>
+        <button onclick="seedExample()">Exemple</button>
+        <button onclick="clearUI()">Vider</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>Ajouter</h3>
+      <div class="grid3">
+        <div>
+          <div class="subtle" style="margin-bottom:6px;">Nom</div>
+          <input id="addName" placeholder="Envoyer mail, ouvrir doc, etc."/>
+        </div>
+        <div>
+          <div class="subtle" style="margin-bottom:6px;">Torions</div>
+          <input id="addPoints" type="number" min="1" step="1" placeholder="3"/>
+        </div>
+        <div>
+          <div class="subtle" style="margin-bottom:6px;">Minutes</div>
+          <input id="addMinutes" type="number" min="0" step="1" placeholder="15"/>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="subtle" style="margin-bottom:6px;">Type (tag)</div>
+        <input id="addTag" placeholder="Clinique / Admin / Maison / Santé / Social"/>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button onclick="addElimination()">Ajouter</button>
+        <button onclick="addEliminationUnknownTime()">Ajouter (durée inconnue)</button>
+      </div>
+      <p class="subtle">Durée inconnue : minutes = Torions × 5 (heuristique).</p>
+
+      <div class="divider"></div>
+
+      <h3>Export / Import</h3>
+      <div class="row">
+        <button onclick="openExport()">Exporter JSON</button>
+        <button onclick="openImport()">Importer JSON</button>
+        <button onclick="resetSaved()">Reset sauvegarde</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="subtle">
+        Astuce “propre” : utilise les tags pour classer (Clinique/Admin/Maison…), puis trie la liste à droite.
+      </p>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="main">
+      <div>
+        <h1>MWAHAHAHA — Baston contre la charge</h1>
+        <div class="subtle">Désigne une cible, dégomme des torions, et regarde la jauge s’effondrer.</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Torions restants</div>
+          <div class="big" id="torions">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Temps restant</div>
+          <div class="big" id="minutes">0 min</div>
+        </div>
+        <div class="stat">
+          <div class="label">Pourcentage restant</div>
+          <div class="big" id="percent">0%</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="gauge">
+          <div class="gaugeFill" id="gaugeFill"></div>
+          <div class="gaugeTop">
+            <div>
+              <div class="gaugeTitle">Jauge de charge mentale</div>
+              <div class="gaugeSub" id="gaugeSub">Reste 0 torions. Objectif : 0.</div>
+            </div>
+            <div class="gaugePercent" id="gaugePct">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="targetCard" id="targetCard">
+        <div class="targetLeft">
+          <div class="targetLabel">Cible en cours</div>
+          <div class="targetName" id="targetName">Aucune cible. Désigne-en une.</div>
+          <div class="targetMeta" id="targetMeta"></div>
+        </div>
+        <div style="flex-shrink:0; min-width: 320px;">
+          <div class="bigActions">
+            <button class="bigBtn" onclick="pickTarget()" id="btnPick">
+              Roulette
+              <span>Choisir une cible</span>
+            </button>
+            <button class="bigBtn" onclick="smashTarget(1)" id="btnSmash" disabled>
+              Dégommer 1
+              <span>-1 torion</span>
+            </button>
+            <button class="bigBtn" onclick="finishTarget()" id="btnFinish" disabled>
+              Exterminer
+              <span>Mettre à 0</span>
+            </button>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button onclick="reroll()" id="btnReroll">Reroll</button>
+            <button onclick="skip()" id="btnSkip">Passer</button>
+            <button onclick="clearTarget()" id="btnClear">Retirer cible</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="listHeader">
+        <h3>Éliminations</h3>
+        <div class="listControls">
+          <select id="sortBy" onchange="applySortAndRender()">
+            <option value="status">Tri : Actives d'abord</option>
+            <option value="tag">Tri : Type (tag) A→Z</option>
+            <option value="torions_desc">Tri : Torions (desc)</option>
+            <option value="torions_asc">Tri : Torions (asc)</option>
+            <option value="minutes_desc">Tri : Minutes (desc)</option>
+            <option value="minutes_asc">Tri : Minutes (asc)</option>
+            <option value="name">Tri : Nom A→Z</option>
+          </select>
+          <select id="filterTag" onchange="applySortAndRender()">
+            <option value="">Filtre : Tous types</option>
+          </select>
+          <select id="filterStatus" onchange="applySortAndRender()">
+            <option value="all">Filtre : Tout</option>
+            <option value="active">Filtre : Actives</option>
+            <option value="done">Filtre : Exterminées</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="taskList" id="taskList"></div>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+  <canvas id="confetti"></canvas>
+  <div class="banner" id="banner"></div>
+
+  <!-- MODAL -->
+  <div class="modalMask" id="modalMask">
+    <div class="modal">
+      <div class="modalHead">
+        <h3 id="modalTitle">Export / Import</h3>
+        <button onclick="closeModal()">Fermer</button>
+      </div>
+      <textarea id="modalText"></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button onclick="modalCopy()" id="modalCopyBtn">Copier</button>
+        <button onclick="modalApplyImport()" id="modalImportBtn" style="display:none;">Importer</button>
+      </div>
+      <p class="subtle" id="modalHelp"></p>
+    </div>
+  </div>
+
+  <script>
+    // ===============================
+    //  CLEAN CORE (NO DECIMALS)
+    // ===============================
+    const LS_KEY = "load_eliminattor_clean_v1";
+
+    let eliminations = [];      // {name, torions, remaining, minutes, tag, createdAt}
+    let initialTorions = 0;
+    let totalTorions = 0;
+    let silentMode = false;
+
+    // UI view state (sorting/filtering only)
+    let view = {
+      sortBy: "status",
+      filterTag: "",
+      filterStatus: "all"
+    };
+
+    // Target
+    let targetIndex = null; // index in eliminations
+    let lastTargetIndex = null;
+    let repeatCount = 0;
+    let rerollCount = 0;
+
+    // ===============================
+    //  Helpers
+    // ===============================
+    function i(n){ // integer parse
+      const x = parseInt(n, 10);
+      return Number.isNaN(x) ? 0 : x;
+    }
+    function esc(s){
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+    }
+    function showBanner(tag, text){
+      const b = document.getElementById("banner");
+      b.innerHTML = `<span class="tag">${esc(tag)}</span>${esc(text)}`;
+      b.classList.add("show");
+      clearTimeout(showBanner._t);
+      showBanner._t = setTimeout(()=> b.classList.remove("show"), 1200);
+    }
+    function flash(){
+      if(silentMode) return;
+      const f = document.getElementById("flash");
+      f.classList.add("show");
+      setTimeout(()=> f.classList.remove("show"), 170);
+    }
+
+    // ===============================
+    //  Persistence
+    // ===============================
+    function saveState(){
+      const state = {
+        eliminations,
+        initialTorions,
+        totalTorions,
+        silentMode,
+        view,
+        targetIndex,
+        lastTargetIndex,
+        repeatCount,
+        rerollCount
+      };
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+    }
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        if(!raw) return false;
+        const s = JSON.parse(raw);
+        if(!s || !Array.isArray(s.eliminations)) return false;
+
+        eliminations = s.eliminations.map(t => ({
+          name: String(t.name ?? ""),
+          torions: Math.max(0, i(t.torions ?? 0)),
+          remaining: Math.max(0, i(t.remaining ?? 0)),
+          minutes: Math.max(0, i(t.minutes ?? 0)),
+          tag: String(t.tag ?? ""),
+          createdAt: i(t.createdAt ?? Date.now())
+        }));
+
+        initialTorions = Math.max(0, i(s.initialTorions ?? 0));
+        totalTorions = Math.max(0, i(s.totalTorions ?? 0));
+        silentMode = !!s.silentMode;
+
+        view = s.view || view;
+        targetIndex = (s.targetIndex === null || s.targetIndex === undefined) ? null : i(s.targetIndex);
+        lastTargetIndex = (s.lastTargetIndex === null || s.lastTargetIndex === undefined) ? null : i(s.lastTargetIndex);
+        repeatCount = Math.max(0, i(s.repeatCount ?? 0));
+        rerollCount = Math.max(0, i(s.rerollCount ?? 0));
+
+        clampTarget();
+        return true;
+      }catch(e){
+        return false;
+      }
+    }
+
+    function resetSaved(){
+      try{ localStorage.removeItem(LS_KEY); }catch(e){}
+      eliminations = [];
+      initialTorions = 0;
+      totalTorions = 0;
+      silentMode = false;
+      view = { sortBy:"status", filterTag:"", filterStatus:"all" };
+      targetIndex = null;
+      lastTargetIndex = null;
+      repeatCount = 0;
+      rerollCount = 0;
+      document.getElementById("silentToggle").checked = false;
+      applyViewControlsToUI();
+      renderAll();
+      showBanner("RESET", "Sauvegarde effacée. Re-commençons le carnage.");
+    }
+
+    // ===============================
+    //  Import / Add
+    // ===============================
+    function parseLine(line){
+      const crossed = line.includes("~~");
+      const clean = line.replace(/~~/g,"").trim();
+      const m = clean.match(/-\s*(.+?)\s*[–-]\s*(\d+)\s*points?\s*[–-]\s*(\d+)\s*min/i);
+      if(!m) return null;
+
+      const name = m[1].trim();
+      const tor = crossed ? 0 : i(m[2]);
+      const mins = i(m[3]);
+      return {
+        name,
+        torions: tor,
+        remaining: tor,
+        minutes: mins,
+        tag: "",
+        createdAt: Date.now()
+      };
+    }
+
+    function sumRemainingTorions(){
+      return eliminations.reduce((a,t)=> a + (t.remaining>0 ? t.remaining : 0), 0);
+    }
+    function sumInitialTorions(){
+      return eliminations.reduce((a,t)=> a + (t.torions>0 ? t.torions : 0), 0);
+    }
+
+    function estimateRemainingMinutes(){
+      return eliminations.reduce((a,t)=> a + (t.remaining>0 ? t.minutes : 0), 0);
+    }
+
+    function importEliminations(){
+      const raw = document.getElementById("input").value.split("\n");
+      const parsed = raw.map(parseLine).filter(Boolean);
+
+      eliminations = parsed;
+      initialTorions = sumInitialTorions();
+      totalTorions = sumRemainingTorions();
+
+      targetIndex = null;
+      lastTargetIndex = null;
+      repeatCount = 0;
+      rerollCount = 0;
+
+      rebuildTagFilter();
+      saveState();
+      renderAll();
+      showBanner("IMPORT", "Charge chargée. On va la dégommer.");
+      maybeConfettiSmall();
+    }
+
+    function addEliminationCommon(useUnknown){
+      const name = (document.getElementById("addName").value || "").trim();
+      const tor = i(document.getElementById("addPoints").value);
+      const minsRaw = document.getElementById("addMinutes").value;
+      const mins = i(minsRaw);
+      const tag = (document.getElementById("addTag").value || "").trim();
+
+      if(!name || tor <= 0){
+        showBanner("NON", "Nom + Torions > 0. Sinon c’est un fantôme.");
+        return;
+      }
+
+      const minutesFinal = useUnknown ? (tor * 5) : Math.max(0, mins);
+
+      const t = {
+        name,
+        torions: tor,
+        remaining: tor,
+        minutes: minutesFinal,
+        tag,
+        createdAt: Date.now()
+      };
+
+      // Add on top
+      eliminations.unshift(t);
+
+      // Totals must increase (gauge stays honest)
+      initialTorions += tor;
+      totalTorions += tor;
+
+      // Clear fields
+      document.getElementById("addName").value = "";
+      document.getElementById("addPoints").value = "";
+      document.getElementById("addMinutes").value = "";
+      document.getElementById("addTag").value = "";
+
+      rebuildTagFilter();
+      saveState();
+      renderAll();
+      showBanner("AJOUT", "Nouvelle élimination ajoutée. On la rase aussi.");
+      maybeConfettiSmall();
+    }
+
+    function addElimination(){ addEliminationCommon(false); }
+    function addEliminationUnknownTime(){ addEliminationCommon(true); }
+
+    function seedExample(){
+      document.getElementById("input").value =
+`- Clôturer 12 dossiers – 12 points – 60 min
+- Répondre au mail d’Elisa – 2 points – 10 min
+- Déplacer les rendez-vous du 25/02 – 5 points – 20 min
+- Écrire une note clinique – 4 points – 25 min
+~~- Acheter papier toilette – 1 points – 5 min~~`;
+    }
+
+    function clearUI(){
+      document.getElementById("input").value = "";
+      eliminations = [];
+      initialTorions = 0;
+      totalTorions = 0;
+      targetIndex = null;
+      lastTargetIndex = null;
+      repeatCount = 0;
+      rerollCount = 0;
+      rebuildTagFilter();
+      saveState();
+      renderAll();
+      showBanner("VIDE", "Rien à dégommer. Moment rare.");
+    }
+
+    // ===============================
+    //  Sorting / Filtering
+    // ===============================
+    function applyViewControlsToUI(){
+      document.getElementById("sortBy").value = view.sortBy || "status";
+      document.getElementById("filterTag").value = view.filterTag || "";
+      document.getElementById("filterStatus").value = view.filterStatus || "all";
+    }
+
+    function rebuildTagFilter(){
+      const sel = document.getElementById("filterTag");
+      const current = sel.value;
+
+      const tags = Array.from(new Set(eliminations.map(t => (t.tag || "").trim()).filter(Boolean)))
+        .sort((a,b)=> a.localeCompare(b, "fr"));
+
+      sel.innerHTML = `<option value="">Filtre : Tous types</option>` +
+        tags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+
+      // restore if possible
+      if(tags.includes(current)){
+        sel.value = current;
+      }else{
+        sel.value = "";
+        view.filterTag = "";
+      }
+    }
+
+    function applySortAndRender(){
+      view.sortBy = document.getElementById("sortBy").value;
+      view.filterTag = document.getElementById("filterTag").value;
+      view.filterStatus = document.getElementById("filterStatus").value;
+      saveState();
+      renderList(); // only list needs re-render
+    }
+
+    function filteredIndices(){
+      const out = [];
+      for(let idx=0; idx<eliminations.length; idx++){
+        const t = eliminations[idx];
+        const isDone = t.remaining <= 0;
+        const statusOk =
+          (view.filterStatus === "all") ||
+          (view.filterStatus === "active" && !isDone) ||
+          (view.filterStatus === "done" && isDone);
+
+        const tagOk =
+          (!view.filterTag) ||
+          ((t.tag || "") === view.filterTag);
+
+        if(statusOk && tagOk) out.push(idx);
+      }
+      return out;
+    }
+
+    function sortIndices(indices){
+      const sortBy = view.sortBy || "status";
+
+      const cmp = (a,b) => {
+        const A = eliminations[a];
+        const B = eliminations[b];
+
+        if(sortBy === "status"){
+          // active first, then remaining desc, then name
+          const aDone = A.remaining<=0 ? 1 : 0;
+          const bDone = B.remaining<=0 ? 1 : 0;
+          if(aDone !== bDone) return aDone - bDone;
+          if(A.remaining !== B.remaining) return B.remaining - A.remaining;
+          return A.name.localeCompare(B.name, "fr");
+        }
+
+        if(sortBy === "tag"){
+          const at = (A.tag||"").localeCompare(B.tag||"", "fr");
+          if(at !== 0) return at;
+          return A.name.localeCompare(B.name, "fr");
+        }
+
+        if(sortBy === "torions_desc"){
+          if(A.remaining !== B.remaining) return B.remaining - A.remaining;
+          return A.name.localeCompare(B.name, "fr");
+        }
+
+        if(sortBy === "torions_asc"){
+          if(A.remaining !== B.remaining) return A.remaining - B.remaining;
+          return A.name.localeCompare(B.name, "fr");
+        }
+
+        if(sortBy === "minutes_desc"){
+          if(A.minutes !== B.minutes) return B.minutes - A.minutes;
+          return A.name.localeCompare(B.name, "fr");
+        }
+
+        if(sortBy === "minutes_asc"){
+          if(A.minutes !== B.minutes) return A.minutes - B.minutes;
+          return A.name.localeCompare(B.name, "fr");
+        }
+
+        if(sortBy === "name"){
+          return A.name.localeCompare(B.name, "fr");
+        }
+
+        return 0;
+      };
+
+      return indices.sort(cmp);
+    }
+
+    // ===============================
+    //  Target / Roulette
+    // ===============================
+    function clampTarget(){
+      if(targetIndex === null) return;
+      if(targetIndex < 0 || targetIndex >= eliminations.length){ targetIndex = null; return; }
+      if(eliminations[targetIndex].remaining <= 0){ targetIndex = null; return; }
+    }
+
+    function activeIndicesAll(){
+      const arr = [];
+      for(let i2=0;i2<eliminations.length;i2++){
+        if(eliminations[i2].remaining > 0) arr.push(i2);
+      }
+      return arr;
+    }
+
+    function weightedPick(){
+      const pool = activeIndicesAll();
+      if(pool.length === 0) return null;
+
+      let sum = 0;
+      for(const idx of pool) sum += eliminations[idx].remaining;
+      let r = Math.random() * sum;
+
+      for(const idx of pool){
+        r -= eliminations[idx].remaining;
+        if(r <= 0) return idx;
+      }
+      return pool[pool.length - 1];
+    }
+
+    function pickTarget(){
+      const pool = activeIndicesAll();
+      if(pool.length === 0){
+        targetIndex = null;
+        renderTarget();
+        showBanner("RIEN", "Aucune élimination active. Zéro charge ?");
+        return;
+      }
+
+      // smart anti-repeat
+      let candidate = null;
+      for(let tries=0; tries<6; tries++){
+        const idx = weightedPick();
+        if(idx === null) break;
+
+        if(lastTargetIndex === idx && repeatCount >= 2) continue;
+        candidate = idx;
+        break;
+      }
+      if(candidate === null){
+        candidate = pool.find(x => x !== lastTargetIndex);
+        if(candidate === undefined) candidate = pool[0];
+      }
+
+      if(lastTargetIndex === candidate) repeatCount += 1;
+      else repeatCount = 0;
+
+      lastTargetIndex = candidate;
+      targetIndex = candidate;
+      rerollCount = 0;
+
+      saveState();
+      renderTarget();
+      renderList(); // highlight
+      showBanner("CIBLE", eliminations[targetIndex].name);
+      maybeConfettiTiny();
+    }
+
+    function reroll(){
+      rerollCount += 1;
+      // After 3 rerolls: micro-step framing (no new tasks, just UI cue)
+      if(rerollCount >= 3){
+        const idx = weightedPick();
+        if(idx !== null){
+          targetIndex = idx;
+          lastTargetIndex = idx;
+          repeatCount = 0;
+          rerollCount = 0;
+          saveState();
+          renderTarget();
+          renderList();
+          showBanner("MICRO", "Juste 1 torion sur : " + eliminations[idx].name + ".");
+          maybeConfettiSmall();
+          return;
+        }
+        rerollCount = 0;
+      }
+      pickTarget();
+    }
+
+    function skip(){
+      showBanner("SKIP", "OK. La charge essayait de négocier.");
+      reroll();
+    }
+
+    function clearTarget(){
+      targetIndex = null;
+      saveState();
+      renderTarget();
+      renderList();
+      showBanner("CIBLE", "Cible retirée.");
+    }
+
+    function setTarget(i2){
+      if(!eliminations[i2] || eliminations[i2].remaining<=0) return;
+      targetIndex = i2;
+      lastTargetIndex = i2;
+      repeatCount = 0;
+      rerollCount = 0;
+      saveState();
+      renderTarget();
+      renderList();
+      showBanner("CIBLAGE", eliminations[i2].name);
+    }
+
+    // ===============================
+    //  Combat actions
+    // ===============================
+    function smashIndex(i2, amount){
+      const t = eliminations[i2];
+      if(!t || t.remaining<=0) return;
+
+      const take = Math.min(Math.max(1, i(amount)), t.remaining);
+      t.remaining -= take;
+      totalTorions -= take;
+      if(totalTorions < 0) totalTorions = 0;
+
+      // If finished
+      if(t.remaining <= 0){
+        showBanner("ÉLIMINÉ", t.name + " exterminée.");
+        maybeConfettiSmall();
+      }else{
+        showBanner("HIT", "-" + take + " torion(s).");
+        maybeConfettiTiny();
+      }
+
+      // If all done
+      if(initialTorions>0 && totalTorions===0){
+        showBanner("ZÉRO", "Charge mentale anéantie. MWAHAHAHA.");
+        maybeConfettiBig();
+      }
+
+      // If the target got finished, clear it
+      if(targetIndex === i2 && t.remaining<=0) targetIndex = null;
+
+      saveState();
+      renderAll();
+    }
+
+    function finishIndex(i2){
+      const t = eliminations[i2];
+      if(!t || t.remaining<=0) return;
+
+      const take = t.remaining;
+      t.remaining = 0;
+      totalTorions -= take;
+      if(totalTorions < 0) totalTorions = 0;
+
+      showBanner("EXTERMINÉ", t.name + " rasée.");
+      maybeConfettiSmall();
+
+      if(initialTorions>0 && totalTorions===0){
+        showBanner("ZÉRO", "Plus rien. Le néant. Magnifique.");
+        maybeConfettiBig();
+      }
+
+      if(targetIndex === i2) targetIndex = null;
+
+      saveState();
+      renderAll();
+    }
+
+    function smashTarget(amount){
+      if(targetIndex === null) return;
+      smashIndex(targetIndex, amount);
+    }
+
+    function finishTarget(){
+      if(targetIndex === null) return;
+      finishIndex(targetIndex);
+    }
+
+    // ===============================
+    //  Render
+    // ===============================
+    function renderStats(){
+      const tor = Math.max(0, i(totalTorions));
+      const mins = Math.max(0, i(estimateRemainingMinutes()));
+      const pct = (initialTorions<=0) ? 0 : Math.round((tor / initialTorions) * 100);
+
+      document.getElementById("torions").textContent = String(tor);
+      document.getElementById("minutes").textContent = String(mins) + " min";
+      document.getElementById("percent").textContent = String(pct) + "%";
+
+      document.getElementById("gaugeFill").style.width = String(pct) + "%";
+      document.getElementById("gaugePct").textContent = String(pct) + "%";
+      document.getElementById("gaugeSub").textContent = "Reste " + String(tor) + " torions. Objectif : 0.";
+    }
+
+    function renderTarget(){
+      const nameEl = document.getElementById("targetName");
+      const metaEl = document.getElementById("targetMeta");
+
+      const btnSmash = document.getElementById("btnSmash");
+      const btnFinish = document.getElementById("btnFinish");
+
+      clampTarget();
+
+      if(targetIndex === null){
+        nameEl.textContent = "Aucune cible. Désigne-en une.";
+        metaEl.textContent = "";
+        btnSmash.disabled = true;
+        btnFinish.disabled = true;
+        return;
+      }
+
+      const t = eliminations[targetIndex];
+      nameEl.textContent = t.name;
+
+      const tagChip = t.tag ? (" • Type: " + t.tag) : "";
+      metaEl.textContent = t.remaining + "/" + t.torions + " torions • " + t.minutes + " min" + tagChip;
+
+      btnSmash.disabled = false;
+      btnFinish.disabled = false;
+    }
+
+    function renderList(){
+      const list = document.getElementById("taskList");
+
+      if(eliminations.length === 0){
+        list.innerHTML = `<div class="task"><div class="taskLeft"><div class="taskName">Aucune élimination chargée.</div><div class="taskMeta">Importe ou ajoute des éliminations.</div></div></div>`;
+        return;
+      }
+
+      const indices = sortIndices(filteredIndices());
+      if(indices.length === 0){
+        list.innerHTML = `<div class="task"><div class="taskLeft"><div class="taskName">Aucun résultat</div><div class="taskMeta">Change les filtres / tri.</div></div></div>`;
+        return;
+      }
+
+      list.innerHTML = indices.map(idx=>{
+        const t = eliminations[idx];
+        const inactive = t.remaining<=0;
+        const isTarget = (targetIndex === idx);
+
+        const cls = "task" + (inactive ? " inactive":"") + (isTarget ? " isTarget":"");
+        const chip = t.tag ? `<span class="chip">${esc(t.tag)}</span>` : "";
+        const meta = `${t.remaining}/${t.torions} torions • ${t.minutes} min`;
+
+        return `
+          <div class="${cls}">
+            <div class="taskLeft">
+              <div class="taskName" title="${esc(t.name)}">${esc(t.name)} ${chip}</div>
+              <div class="taskMeta">${esc(meta)}</div>
+            </div>
+            <div class="taskBtns">
+              <button onclick="smashIndex(${idx},1)" ${inactive ? "disabled":""}>Dégommer 1</button>
+              <button onclick="finishIndex(${idx})" ${inactive ? "disabled":""}>Exterminer</button>
+              <button onclick="setTarget(${idx})" ${inactive ? "disabled":""}>Cibler</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll(){
+      renderStats();
+      renderTarget();
+      renderList();
+    }
+
+    // ===============================
+    //  Confetti (grayscale, subtle)
+    // ===============================
+    const canvas = document.getElementById("confetti");
+    const ctx2 = canvas.getContext("2d");
+    let confetti = [];
+    let running = false;
+
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti({bursts=1, particles=120}={}){
+      if(silentMode) return;
+
+      const w = canvas.width, h = canvas.height;
+      for(let b=0; b<bursts; b++){
+        const ox = w * (0.25 + Math.random()*0.5);
+        const oy = h * (0.18 + Math.random()*0.18);
+
+        for(let i2=0;i2<particles;i2++){
+          const ang = Math.random() * Math.PI * 2;
+          const sp = 2.2 + Math.random()*7.0;
+
+          confetti.push({
+            x: ox,
+            y: oy,
+            vx: Math.cos(ang)*sp,
+            vy: Math.sin(ang)*sp - (2 + Math.random()*3),
+            g: 0.12 + Math.random()*0.22,
+            r: 2 + Math.random()*5,
+            life: 70 + Math.random()*60,
+            spin: (Math.random()-0.5)*0.32,
+            rot: Math.random()*Math.PI*2,
+            shade: 150 + Math.floor(Math.random()*105)
+          });
+        }
+      }
+
+      if(!running){
+        running = true;
+        flash();
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function tick(){
+      const w = canvas.width, h = canvas.height;
+      ctx2.clearRect(0,0,w,h);
+
+      confetti = confetti.filter(p => p.life > 0);
+
+      for(const p of confetti){
+        p.vy += p.g;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.spin;
+        p.life -= 1;
+
+        const alpha = Math.max(0, Math.min(1, p.life / 55));
+
+        ctx2.save();
+        ctx2.translate(p.x, p.y);
+        ctx2.rotate(p.rot);
+        ctx2.globalAlpha = alpha;
+        ctx2.fillStyle = `rgba(${p.shade},${p.shade},${p.shade},${alpha})`;
+        ctx2.fillRect(-p.r, -p.r*0.6, p.r*2.2, p.r*1.2);
+        ctx2.restore();
+      }
+
+      if(confetti.length > 0) requestAnimationFrame(tick);
+      else running = false;
+    }
+
+    function maybeConfettiTiny(){
+      if(silentMode) return;
+      if(Math.random() < 0.20) launchConfetti({bursts:1, particles:70});
+    }
+    function maybeConfettiSmall(){
+      if(silentMode) return;
+      if(Math.random() < 0.65) launchConfetti({bursts:1, particles:120});
+    }
+    function maybeConfettiBig(){
+      if(silentMode) return;
+      launchConfetti({bursts:3, particles:240});
+    }
+
+    // ===============================
+    //  Modal export/import
+    // ===============================
+    function openModal(){
+      document.getElementById("modalMask").classList.add("show");
+    }
+    function closeModal(){
+      document.getElementById("modalMask").classList.remove("show");
+    }
+
+    function openExport(){
+      document.getElementById("modalTitle").textContent = "Exporter l’état (JSON)";
+      document.getElementById("modalHelp").textContent = "Copie ce JSON pour transférer. L’état est aussi sauvegardé automatiquement.";
+      document.getElementById("modalCopyBtn").style.display = "inline-block";
+      document.getElementById("modalImportBtn").style.display = "none";
+      document.getElementById("modalText").value = JSON.stringify(makePortableState(), null, 2);
+      openModal();
+    }
+
+    function openImport(){
+      document.getElementById("modalTitle").textContent = "Importer un état (JSON)";
+      document.getElementById("modalHelp").textContent = "Colle un JSON exporté. L’état actuel sera remplacé.";
+      document.getElementById("modalCopyBtn").style.display = "none";
+      document.getElementById("modalImportBtn").style.display = "inline-block";
+      document.getElementById("modalText").value = "";
+      openModal();
+    }
+
+    function modalCopy(){
+      const txt = document.getElementById("modalText");
+      txt.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      showBanner("COPIÉ", "JSON copié.");
+    }
+
+    function makePortableState(){
+      return {
+        eliminations,
+        initialTorions,
+        totalTorions,
+        silentMode,
+        view,
+        targetIndex
+      };
+    }
+
+    function modalApplyImport(){
+      const txt = document.getElementById("modalText").value;
+      if(!txt.trim()){
+        showBanner("NON", "Colle un JSON.");
+        return;
+      }
+      try{
+        const s = JSON.parse(txt);
+        if(!s || !Array.isArray(s.eliminations)) throw new Error("Bad format");
+
+        eliminations = s.eliminations.map(t => ({
+          name: String(t.name ?? ""),
+          torions: Math.max(0, i(t.torions ?? 0)),
+          remaining: Math.max(0, i(t.remaining ?? 0)),
+          minutes: Math.max(0, i(t.minutes ?? 0)),
+          tag: String(t.tag ?? ""),
+          createdAt: i(t.createdAt ?? Date.now())
+        }));
+
+        initialTorions = Math.max(0, i(s.initialTorions ?? sumInitialTorions()));
+        totalTorions = Math.max(0, i(s.totalTorions ?? sumRemainingTorions()));
+        silentMode = !!s.silentMode;
+
+        view = s.view || view;
+        targetIndex = (s.targetIndex === null || s.targetIndex === undefined) ? null : i(s.targetIndex);
+
+        document.getElementById("silentToggle").checked = silentMode;
+
+        rebuildTagFilter();
+        applyViewControlsToUI();
+        clampTarget();
+        saveState();
+        renderAll();
+        closeModal();
+        showBanner("IMPORT", "État importé.");
+        maybeConfettiSmall();
+      }catch(e){
+        showBanner("ERREUR", "JSON invalide.");
+      }
+    }
+
+    // ===============================
+    //  Boot
+    // ===============================
+    (function boot(){
+      const loaded = loadState();
+
+      document.getElementById("silentToggle").checked = silentMode;
+      document.getElementById("silentToggle").addEventListener("change", (e)=>{
+        silentMode = !!e.target.checked;
+        saveState();
+        showBanner("MODE", silentMode ? "Silence activé." : "Silence désactivé.");
+      });
+
+      rebuildTagFilter();
+      applyViewControlsToUI();
+      renderAll();
+
+      if(loaded){
+        showBanner("RESTORE", "État restauré.");
+      }else{
+        showBanner("PRÊT", "Importe ou ajoute des éliminations.");
+      }
+    })();
+  </script>
+</body>
+</html>
