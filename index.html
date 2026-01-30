@@ -385,7 +385,7 @@
     <!-- LEFT -->
     <div class="panel">
       <h2>The Load Éliminattor</h2>
-      <p>Épuré. Méchant. Efficace. Les tâches = <b>Éliminations</b>. Les points = <b>Torions</b>. Objectif : <b>zéro</b>.</p>
+      <p>Épuré. Méchant. Efficace. Les tâches = <b>Éliminatrions</b>. Les points = <b>Torions</b>. Objectif : <b>tout dégommer</b>.</p>
 
       <div class="row">
         <label class="toggle" title="Désactive flash + confettis.">
@@ -445,15 +445,15 @@
       <div class="divider"></div>
 
       <p class="subtle">
-        Astuce “propre” : utilise les tags pour classer (Clinique/Admin/Maison…), puis trie la liste à droite.
+       Utilise les tags pour classer (Clinique/Admin/Maison…)
       </p>
     </div>
 
     <!-- RIGHT -->
     <div class="main">
       <div>
-        <h1>MWAHAHAHA — Baston contre la charge</h1>
-        <div class="subtle">Désigne une cible, dégomme des torions, et regarde la jauge s’effondrer.</div>
+        <h1>ELIMINATOR</h1>
+        <div class="subtle">Dégommer des torions</div>
       </div>
 
       <div class="stats">
@@ -514,7 +514,7 @@
       </div>
 
       <div class="listHeader">
-        <h3>Éliminations</h3>
+        <h3>Éliminatrions</h3>
         <div class="listControls">
           <select id="sortBy" onchange="applySortAndRender()">
             <option value="status">Tri : Actives d'abord</option>
@@ -566,7 +566,7 @@
     // ===============================
     const LS_KEY = "load_eliminattor_clean_v1";
 
-    let eliminations = [];      // {name, torions, remaining, minutes, tag, createdAt}
+    let eliminatrions = [];      // {name, torions, remaining, minutes, tag, createdAt}
     let initialTorions = 0;
     let totalTorions = 0;
     let silentMode = false;
